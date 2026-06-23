@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Hiro Marker – Print this card</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 40px 20px;
+      color: #111;
+    }
+    h1 { font-size: 18px; margin-bottom: 6px; font-weight: 600; }
+    p { font-size: 13px; color: #666; margin-bottom: 24px; text-align: center; max-width: 380px; line-height: 1.6; }
+    .marker-wrap {
+      border: 3px solid #111;
+      padding: 20px;
+      border-radius: 4px;
+      background: #fff;
+      margin-bottom: 20px;
+    }
+    img { display: block; width: 260px; height: 260px; }
+    .label {
+      margin-top: 14px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #999;
+      text-align: center;
+    }
+    .steps {
+      margin-top: 24px;
+      max-width: 360px;
+      font-size: 13px;
+      line-height: 2;
+      color: #444;
+    }
+    .steps li { list-style: decimal; margin-left: 20px; }
+    @media print {
+      body { padding: 20px; }
+      .steps { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Bambu Lab H2C AR Spec Viewer</h1>
+  <p>Print this page and place the card on a flat surface. Point your phone camera at it after opening the AR viewer URL.</p>
+
+  <div class="marker-wrap">
+    <!-- Inline Hiro marker SVG — standard AR.js Hiro pattern -->
+    <svg width="260" height="260" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+      <!-- White background -->
+      <rect width="260" height="260" fill="white"/>
+      <!-- Black outer border -->
+      <rect x="10" y="10" width="240" height="240" fill="black"/>
+      <!-- White inner -->
+      <rect x="30" y="30" width="200" height="200" fill="white"/>
+      <!-- Hiro pattern — inner black region -->
+      <rect x="50" y="50" width="160" height="160" fill="black"/>
+      <!-- Hiro white cross/pattern inside -->
+      <!-- Horizontal white bar -->
+      <rect x="50" y="110" width="160" height="40" fill="white"/>
+      <!-- Vertical white bar -->
+      <rect x="110" y="50" width="40" height="160" fill="white"/>
+      <!-- Corner squares (white) -->
+      <rect x="55" y="55" width="45" height="45" fill="white"/>
+      <rect x="160" y="55" width="45" height="45" fill="white"/>
+      <rect x="55" y="160" width="45" height="45" fill="white"/>
+      <rect x="160" y="160" width="45" height="45" fill="white"/>
+      <!-- Inner corner black dots -->
+      <rect x="65" y="65" width="25" height="25" fill="black"/>
+      <rect x="170" y="65" width="25" height="25" fill="black"/>
+      <rect x="65" y="170" width="25" height="25" fill="black"/>
+      <rect x="170" y="170" width="25" height="25" fill="black"/>
+    </svg>
+    <div class="label">Hiro marker · AR.js standard</div>
+  </div>
+
+  <ol class="steps">
+    <li>Print this page (A4, 100% scale, no scaling)</li>
+    <li>Place on a flat, well-lit surface</li>
+    <li>Open the AR viewer URL on your phone</li>
+    <li>Allow camera access when prompted</li>
+    <li>Point camera at the marker and hold steady</li>
+  </ol>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no"/>
+  <title>Bambu Lab H2C Combo – AR Spec Viewer</title>
+  <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { overflow: hidden; font-family: sans-serif; background: #000; }
+
+    #ui-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    #header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
+    }
+
+    #header .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #header .logo-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #00AE42;
+      box-shadow: 0 0 8px #00AE42;
+    }
+
+    #header .printer-name {
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    #header .printer-sub {
+      color: rgba(255,255,255,0.55);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    #status-bar {
+      margin: 0 18px;
+      padding: 8px 14px;
+      background: rgba(0,0,0,0.55);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      color: rgba(255,255,255,0.7);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #f59e0b;
+      animation: pulse 1.4s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    #status-dot.found {
+      background: #00AE42;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    #bottom-hint {
+      position: fixed;
+      bottom: 28px; left: 0; right: 0;
+      text-align: center;
+      color: rgba(255,255,255,0.45);
+      font-size: 12px;
+      pointer-events: none;
+      z-index: 999;
+      letter-spacing: 0.03em;
+    }
+
+    /* Loading screen */
+    #loading {
+      position: fixed;
+      inset: 0;
+      background: #0a0a0a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      gap: 20px;
+      transition: opacity 0.5s;
+    }
+    #loading.hidden { opacity: 0; pointer-events: none; }
+
+    #loading .brand {
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    #loading .brand span { color: #00AE42; }
+    #loading .model {
+      font-size: 13px;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    #loading .spinner {
+      width: 36px; height: 36px;
+      border: 2px solid rgba(255,255,255,0.1);
+      border-top-color: #00AE42;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loading .tip {
+      font-size: 12px;
+      color: rgba(255,255,255,0.3);
+      max-width: 240px;
+      text-align: center;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading screen -->
+<div id="loading">
+  <div class="brand">Bambu Lab <span>H2C</span></div>
+  <div class="model">AR Spec Viewer</div>
+  <div class="spinner"></div>
+  <div class="tip">Point your camera at the Hiro marker to view specs in AR</div>
+</div>
+
+<!-- UI Overlay -->
+<div id="ui-overlay">
+  <div id="header">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      <div>
+        <div class="printer-name">Bambu Lab H2C Combo</div>
+        <div class="printer-sub">AR Spec Viewer · 3DPrinterGear</div>
+      </div>
+    </div>
+  </div>
+  <div id="status-bar">
+    <div id="status-dot"></div>
+    <span id="status-text">Searching for marker — point camera at the Hiro card</span>
+  </div>
+</div>
+
+<div id="bottom-hint">Powered by AR.js + A-Frame</div>
+
+<!-- AR Scene -->
+<a-scene
+  vr-mode-ui="enabled: false"
+  renderer="logarithmicDepthBuffer: true; precision: medium;"
+  embedded
+  arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
+>
+
+  <!-- Hiro marker -->
+  <a-marker preset="hiro" id="hiro-marker">
+
+    <!-- ─── BUILD VOLUME CUBE ─── -->
+    <!-- Wireframe cube scaled to represent 330×320×325mm -->
+    <a-box
+      id="build-vol"
+      width="1.65" height="1.625" depth="1.6"
+      position="0 0.8125 0"
+      material="color: #00AE42; opacity: 0.08; transparent: true; side: double;"
+      animation="property: rotation; to: 0 360 0; loop: true; dur: 12000; easing: linear"
+    ></a-box>
+    <!-- Wireframe edges -->
+    <a-box
+      width="1.65" height="1.625" depth="1.6"
+      position="0 0.8125 0"
+      material="color: #00AE42; opacity: 0.6; transparent: true; wireframe: true;"
+      animation="property: rotation; to: 0 360 0; loop: true; dur: 12000; easing: linear"
+    ></a-box>
+    <!-- Build volume label -->
+    <a-text
+      value="BUILD VOLUME\n330 × 320 × 325 mm"
+      align="center"
+      position="0 1.85 0"
+      color="#00AE42"
+      width="3"
+      font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"
+    ></a-text>
+
+    <!-- ─── SPEC PANELS ─── -->
+
+    <!-- Panel: Vortek / Hotends -->
+    <a-entity position="-1.5 0.6 0" rotation="0 90 0">
+      <a-plane width="1.3" height="0.9" color="#111111" opacity="0.92" transparent="true" material="side: double;"></a-plane>
+      <a-text value="VORTEK SYSTEM" align="center" position="0 0.28 0.01" color="#00AE42" width="2.2" wrap-count="20"></a-text>
+      <a-text value="6 hotend auto-swap\n8-sec induction heat\nUp to 7 materials / print\nUp to 24 with AMS" align="center" position="0 0 0.01" color="#ffffff" width="2" wrap-count="22"></a-text>
+    </a-entity>
+
+    <!-- Panel: Speed & Temps -->
+    <a-entity position="1.5 0.6 0" rotation="0 -90 0">
+      <a-plane width="1.3" height="0.9" color="#111111" opacity="0.92" transparent="true" material="side: double;"></a-plane>
+      <a-text value="PERFORMANCE" align="center" position="0 0.28 0.01" color="#00AE42" width="2.2" wrap-count="20"></a-text>
+      <a-text value="Max speed: 600 mm/s\nNozzle temp: 350°C\nBed temp: 120°C\nChamber: 65°C" align="center" position="0 0 0.01" color="#ffffff" width="2" wrap-count="22"></a-text>
+    </a-entity>
+
+    <!-- Panel: Sensors & AI -->
+    <a-entity position="0 0.6 -1.5" rotation="0 0 0">
+      <a-plane width="1.3" height="0.9" color="#111111" opacity="0.92" transparent="true" material="side: double;"></a-plane>
+      <a-text value="INTELLIGENCE" align="center" position="0 0.28 0.01" color="#00AE42" width="2.2" wrap-count="20"></a-text>
+      <a-text value="59 sensors total\nAI quad-camera system\nMotion accuracy: &lt;50 μm\n5\" touchscreen 1280×720" align="center" position="0 0 0.01" color="#ffffff" width="2" wrap-count="22"></a-text>
+    </a-entity>
+
+    <!-- Panel: AMS & Filament -->
+    <a-entity position="0 0.6 1.5" rotation="0 180 0">
+      <a-plane width="1.3" height="0.9" color="#111111" opacity="0.92" transparent="true" material="side: double;"></a-plane>
+      <a-text value="MATERIALS" align="center" position="0 0.28 0.01" color="#00AE42" width="2.2" wrap-count="20"></a-text>
+      <a-text value="AMS 2 Pro included\nPLA, PETG, TPU, ABS\nASA, PC, PA, PPS + CF\n1.75mm filament" align="center" position="0 0 0.01" color="#ffffff" width="2" wrap-count="22"></a-text>
+    </a-entity>
+
+    <!-- Price badge at base -->
+    <a-entity position="0 0.05 0.95" rotation="-90 0 0">
+      <a-plane width="1.1" height="0.28" color="#00AE42" opacity="0.95" transparent="true"></a-plane>
+      <a-text value="AMS Combo from AU $3,799" align="center" position="0 0 0.01" color="#ffffff" width="2.2" wrap-count="28"></a-text>
+    </a-entity>
+
+  </a-marker>
+
+  <a-entity camera></a-entity>
+</a-scene>
+
+<script>
+  // Hide loading screen once AR is ready
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('loading').classList.add('hidden');
+    }, 2000);
+  });
+
+  // Track marker visibility
+  const marker = document.getElementById('hiro-marker');
+  const statusDot = document.getElementById('status-dot');
+  const statusText = document.getElementById('status-text');
+
+  marker.addEventListener('markerFound', () => {
+    statusDot.classList.add('found');
+    statusText.textContent = 'H2C Combo specs loaded ✓';
+  });
+
+  marker.addEventListener('markerLost', () => {
+    statusDot.classList.remove('found');
+    statusText.textContent = 'Marker lost — point camera at the Hiro card';
+  });
+</script>
+</body>
+</html>
